@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2ead8">
+  <meta name="description" content="Play Shogi against the computer or with a friend on the same device.">
+  <title>Shogi — Japanese Chess</title>
+  <link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Back to Chandler's Games">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span>Chandler's Games</span>
+    </a>
+    <span class="header-game">Shogi</span>
+  </header>
+
+  <main class="app-shell">
+    <section class="game-column" aria-labelledby="game-title">
+      <div class="game-heading">
+        <div>
+          <p class="eyebrow">JAPANESE CHESS</p>
+          <h1 id="game-title">Shogi</h1>
+        </div>
+        <div class="turn-pill" id="turnPill"><span class="turn-arrow">▲</span><span id="turnText">Your move</span></div>
+      </div>
+
+      <div class="player-strip opponent" id="topPlayerStrip">
+        <div><strong id="topPlayerName">Computer</strong><span id="topPlayerSide">Gote · White</span></div>
+        <div class="hand" id="topHand" aria-label="Computer captured pieces"></div>
+      </div>
+
+      <div class="board-frame">
+        <div class="coordinates files" aria-hidden="true"><span>9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+        <div id="board" class="board" role="grid" aria-label="Nine by nine Shogi board"></div>
+        <div class="thinking" id="thinking" hidden><span></span><span></span><span></span><b>Computer is thinking</b></div>
+      </div>
+
+      <div class="player-strip current" id="bottomPlayerStrip">
+        <div><strong id="bottomPlayerName">You</strong><span id="bottomPlayerSide">Sente · Black</span></div>
+        <div class="hand" id="bottomHand" aria-label="Your captured pieces"></div>
+      </div>
+
+      <div class="status-card" aria-live="polite">
+        <div><strong id="statusTitle">Your move</strong><span id="statusText">Select one of your pieces, or choose a captured piece to drop.</span></div>
+        <button class="sound-button" id="soundButton" type="button" aria-pressed="true" title="Toggle sound">♪</button>
+      </div>
+    </section>
+
+    <aside class="side-column">
+      <section class="panel settings-panel">
+        <p class="panel-label">Game setup</p>
+        <label>Mode
+          <select id="modeSelect">
+            <option value="ai">Vs computer</option>
+            <option value="local">Two players · same device</option>
+          </select>
+        </label>
+        <label id="difficultyLabel">Computer strength
+          <select id="difficultySelect">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </label>
+        <label>Piece display
+          <select id="pieceStyleSelect">
+            <option value="both" selected>Kanji + English</option>
+            <option value="kanji">Kanji only</option>
+            <option value="english">English only</option>
+          </select>
+        </label>
+        <button class="button primary" id="newGameButton" type="button">New game</button>
+        <button class="button secondary" id="undoButton" type="button" disabled>Undo turn</button>
+        <button class="button ghost" id="rotateButton" type="button">Rotate board</button>
+      </section>
+
+      <section class="panel history-panel">
+        <div class="panel-heading"><p class="panel-label">Move history</p><span id="moveCount">0 moves</span></div>
+        <ol id="moveHistory" class="move-history"><li class="empty-history">No moves yet.</li></ol>
+      </section>
+
+      <details class="panel rules-panel">
+        <summary>How Shogi works</summary>
+        <div class="rules-content">
+          <p><strong>Capture the king.</strong> Pieces move similarly to chess, but most can promote in the far three ranks.</p>
+          <p><strong>Captured pieces switch sides.</strong> Instead of moving, you may drop one of your captured pieces onto an empty legal square.</p>
+          <p><strong>Promotion is powerful.</strong> Promoted pawns, lances, knights, and silvers move like a Gold General.</p>
+          <p class="rules-note">The game enforces check, checkmate, legal drops, nifu, forced promotion, and the pawn-drop mate rule.</p>
+        </div>
+      </details>
+
+      <section class="panel legend-panel">
+        <p class="panel-label">Piece guide</p>
+        <div class="piece-guide">
+          <span><b>王</b> King</span><span><b>飛</b> Rook</span><span><b>角</b> Bishop</span>
+          <span><b>金</b> Gold</span><span><b>銀</b> Silver</span><span><b>桂</b> Knight</span>
+          <span><b>香</b> Lance</span><span><b>歩</b> Pawn</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="promotionModal" hidden>
+    <div class="promotion-dialog" role="dialog" aria-modal="true" aria-labelledby="promotionTitle">
+      <p class="eyebrow">PROMOTION ZONE</p>
+      <h2 id="promotionTitle">Promote this piece?</h2>
+      <p>Promotion usually makes the piece stronger, but it is not always required.</p>
+      <div class="promotion-actions">
+        <button class="button primary" id="promoteButton" type="button">Promote</button>
+        <button class="button secondary" id="declinePromotionButton" type="button">Keep it unpromoted</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="resultModal" hidden>
+    <div class="promotion-dialog" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <p class="eyebrow">GAME OVER</p>
+      <h2 id="resultTitle">You win</h2>
+      <p id="resultText">Checkmate.</p>
+      <div class="promotion-actions">
+        <button class="button primary" id="playAgainButton" type="button">Play again</button>
+        <button class="button secondary" id="closeResultButton" type="button">View board</button>
+      </div>
+    </div>
+  </div>
+
+  <footer><span>Shogi · Japanese chess</span><a href="/">All games</a></footer>
+  <script src="game.js?v=1"></script>
+</body>
+</html>
